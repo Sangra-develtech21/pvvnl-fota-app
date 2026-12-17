@@ -51,10 +51,39 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.kimbal.pvvnlfota.FotaViewModel
 import io.kimbal.pvvnlfota.Phase
+import io.kimbal.pvvnlfota.UiState
+import gurux.serial.GXPort
+
+class FotaActions(
+    val refreshPorts: () -> Unit = {},
+    val selectPort: (GXPort) -> Unit = {},
+    val setMaxPayload: (Int) -> Unit = {},
+    val readMeter: () -> Unit = {},
+    val loadFirmware: (Uri) -> Unit = {},
+    val setIdentifier: (String) -> Unit = {},
+    val startTransfer: () -> Unit = {},
+    val stop: () -> Unit = {},
+    val activate: () -> Unit = {},
+    val setActivationDelay: (Int) -> Unit = {},
+    val logText: () -> String = { "" },
+)
 
 @Composable
 fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val actions = remember(vm) {
+        FotaActions(
+            refreshPorts = vm::refreshPorts, selectPort = vm::selectPort, setMaxPayload = vm::setMaxPayload,
+            readMeter = vm::readMeter, loadFirmware = vm::loadFirmware, setIdentifier = vm::setIdentifier,
+            startTransfer = vm::startTransfer, stop = vm::stop, activate = vm::activate,
+            setActivationDelay = vm::setActivationDelay, logText = vm::logText,
+        )
+    }
+    FotaContent(s, actions, keepScreenOn)
+}
+
+@Composable
+fun FotaContent(s: UiState, vm: FotaActions, keepScreenOn: (Boolean) -> Unit = {}) {
     val ctx = LocalContext.current
     val busy = s.phase in setOf(Phase.BUSY, Phase.TRANSFERRING, Phase.ACTIVATING)
     var confirmActivate by remember { mutableStateOf(false) }
@@ -89,7 +118,7 @@ fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
                     }
                 }
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    OutlinedButton(onClick = vm::refreshPorts, enabled = !busy) { Text("Refresh") }
+                    OutlinedButton(onClick = vm.refreshPorts, enabled = !busy) { Text("Refresh") }
                     Spacer(Modifier.width(12.dp))
                     Text("Max payload:")
                     listOf(128, 512).forEach { v ->
@@ -102,7 +131,7 @@ fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
 
             // 2. Meter
             Section("2. Meter") {
-                Button(onClick = vm::readMeter, enabled = !busy && s.selectedPort != null) { Text("Connect & read meter") }
+                Button(onClick = vm.readMeter, enabled = !busy && s.selectedPort != null) { Text("Connect & read meter") }
                 s.meter?.let { m ->
                     InfoRow("Serial no.", m.serialNumber)
                     InfoRow("Firmware", m.firmwareVersion)
@@ -121,7 +150,7 @@ fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
                     InfoRow("SHA-256", it.sha256.take(16) + "…")
                 }
                 OutlinedTextField(
-                    value = s.identifier, onValueChange = vm::setIdentifier, enabled = !busy,
+                    value = s.identifier, onValueChange = vm.setIdentifier, enabled = !busy,
                     label = { Text("Image identifier") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -138,12 +167,12 @@ fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
                 if (busy) Text(s.busyLabel + "…", fontWeight = FontWeight.SemiBold)
                 Row {
                     Button(
-                        onClick = vm::startTransfer,
+                        onClick = vm.startTransfer,
                         enabled = !busy && s.firmware != null && s.selectedPort != null,
                     ) { Text("Transfer + verify") }
                     Spacer(Modifier.width(8.dp))
                     if (busy && s.phase == Phase.TRANSFERRING) {
-                        OutlinedButton(onClick = vm::stop) { Text("Stop") }
+                        OutlinedButton(onClick = vm.stop) { Text("Stop") }
                     }
                 }
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -155,7 +184,7 @@ fun FotaScreen(vm: FotaViewModel, keepScreenOn: (Boolean) -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     OutlinedTextField(
                         value = s.activationDelaySec.toString(),
-                        onValueChange = { v -> v.toIntOrNull()?.let(vm::setActivationDelay) },
+                        onValueChange = { v -> v.toIntOrNull()?.let(vm.setActivationDelay) },
                         label = { Text("Restart wait (s)") }, singleLine = true, enabled = !busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.width(150.dp),

@@ -4,6 +4,8 @@ Android app that updates meter firmware (DLMS/COSEM image transfer, IC 18) throu
 USB OTG optical probe. It replaces the laptop + GXDLMS Director workflow for the
 PVVNL project (Crystal Power meters).
 
+![Screens](app/screenshots/overview.png)
+
 ## What it does
 
 1. **Optical probe**: detects the USB-serial chip in the probe (FTDI, CP210x, CH34x, PL2303)
