@@ -1,0 +1,21 @@
+# Build output
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+local.properties
+.DS_Store
+
+# Secrets: PVVNL keys and signing keys never go in git
+pvvnl.properties
+*.jks
+*.keystore
+keystore.properties

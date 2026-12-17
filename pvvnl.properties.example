@@ -1,0 +1,13 @@
+# Copy this file to pvvnl.properties (same folder) and fill in the PVVNL values.
+# pvvnl.properties is git-ignored. Never commit real keys.
+#
+# Text values are ASCII, exactly as typed in GXDLMS Director with "ASCII" ticked.
+
+# HLS (Authentication = High) secret / password
+pvvnl.password=CHANGE_ME
+# Client system title (8 ASCII characters)
+pvvnl.systemTitle=CHANGE_ME
+# Block cipher key (16 ASCII characters)
+pvvnl.blockCipherKey=CHANGE_ME
+# Authentication key (16 ASCII characters)
+pvvnl.authenticationKey=CHANGE_ME
